@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Money Manager - Automated UPI Transaction Summary</title>
+    <!-- Outfit Font for clean, premium numeric layouts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- 1. Authentication Layer (Sleek login/register screen) -->
+    <main id="auth-section" class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h2>Money Manager Engine</h2>
+                <p>Enter your credentials to access your financial statement</p>
+            </div>
+            <div class="auth-tabs">
+                <button id="tab-login-btn" class="auth-tab active" onclick="switchAuthTab('login')">Login</button>
+                <button id="tab-register-btn" class="auth-tab" onclick="switchAuthTab('register')">Register</button>
+            </div>
+            
+            <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+                <div class="form-group">
+                    <label for="auth-email">Email Address</label>
+                    <input type="email" id="auth-email" required placeholder="name@domain.com">
+                </div>
+                <div class="form-group">
+                    <label for="auth-password">Password</label>
+                    <input type="password" id="auth-password" required placeholder="Minimum 8 characters" minlength="8">
+                </div>
+                <button type="submit" id="auth-submit-btn" class="btn btn-primary">Sign In</button>
+            </form>
+        </div>
+    </main>
+
+    <!-- 2. Main Premium Dashboard (Hidden initially) -->
+    <main id="dashboard-section" class="dashboard-container hidden">
+        
+        <!-- Header / Navigation -->
+        <header class="app-header">
+            <div class="header-logo">
+                <span class="logo-icon">💸</span>
+                <h1>Money Manager</h1>
+            </div>
+            <div class="header-actions">
+                <span id="user-display" class="user-display">user@domain.com</span>
+                <button id="logout-btn" class="btn btn-secondary" onclick="handleLogout()">Sign Out</button>
+            </div>
+        </header>
+
+        <!-- Top Row: Alert Simulator & Cumulative Analytics Block -->
+        <section class="top-row-grid">
+            
+            <!-- Ingest Simulator Panel -->
+            <div class="dashboard-card ingest-card">
+                <h3>Simulate Inbound Transaction Alert</h3>
+                <p class="card-subtitle">Paste a bank transaction SMS or alert notification here to auto-parse it.</p>
+                <form id="ingest-form" onsubmit="handleIngest(event)">
+                    <div class="form-group">
+                        <textarea id="raw-alert-input" required rows="3" placeholder="e.g. A/c 1234 debited by Rs 250.00 for Uber ride on 28-06-2026 12:00:15. Bal Rs 15000."></textarea>
+                    </div>
+                    <div class="simulator-helpers">
+                        <span class="helper-tag" onclick="useAlertTemplate('uber')">Uber SMS</span>
+                        <span class="helper-tag" onclick="useAlertTemplate('zomato')">Zomato Cashback</span>
+                        <span class="helper-tag" onclick="useAlertTemplate('salary')">Salary Credit</span>
+                        <span class="helper-tag" onclick="useAlertTemplate('swiggy')">Swiggy Refund</span>
+                    </div>
+                    <button type="submit" id="ingest-submit-btn" class="btn btn-primary">Parse & Ingest Alert</button>
+                </form>
+            </div>
+
+            <!-- Cumulative Analytics Cards (Component A) -->
+            <div class="dashboard-card analytics-card">
+                <div class="analytics-header">
+                    <h3>Visual Spending Analytics</h3>
+                    <div class="analytics-totals">
+                        <span class="stat-badge income">Credits: <strong id="total-credits-val">₹0.00</strong></span>
+                        <span class="stat-badge expense">Debits: <strong id="total-debits-val">₹0.00</strong></span>
+                    </div>
+                </div>
+                
+                <div class="progress-tracks-container">
+                    <!-- Food & Dining -->
+                    <div class="track-block" id="track-food">
+                        <div class="track-meta">
+                            <span class="track-title">🍔 Food & Dining</span>
+                            <span class="track-amount" id="food-amount">₹0.00</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" id="food-bar" style="width: 0%"></div>
+                        </div>
+                        <span class="track-percentage" id="food-percent">0% of debits</span>
+                    </div>
+
+                    <!-- Travel -->
+                    <div class="track-block" id="track-travel">
+                        <div class="track-meta">
+                            <span class="track-title">🚗 Travel</span>
+                            <span class="track-amount" id="travel-amount">₹0.00</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" id="travel-bar" style="width: 0%"></div>
+                        </div>
+                        <span class="track-percentage" id="travel-percent">0% of debits</span>
+                    </div>
+
+                    <!-- Salary -->
+                    <div class="track-block" id="track-salary">
+                        <div class="track-meta">
+                            <span class="track-title">💼 Salary</span>
+                            <span class="track-amount" id="salary-amount">₹0.00</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill salary-fill" id="salary-bar" style="width: 0%"></div>
+                        </div>
+                        <span class="track-percentage" id="salary-percent">Inbound flow</span>
+                    </div>
+
+                    <!-- Miscellaneous -->
+                    <div class="track-block" id="track-misc">
+                        <div class="track-meta">
+                            <span class="track-title">📦 Miscellaneous</span>
+                            <span class="track-amount" id="misc-amount">₹0.00</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" id="misc-bar" style="width: 0%"></div>
+                        </div>
+                        <span class="track-percentage" id="misc-percent">0% of debits</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Workspace: Transaction Stream & Settings -->
+        <div class="main-workspace-grid">
+            
+            <!-- Left Side: Transaction Stream (Component B) -->
+            <section class="transaction-section">
+                <div class="section-header">
+                    <h2>Chronological Transaction Stream</h2>
+                    <span class="net-pool-totals">
+                        <span class="pool-tag savings-pool">💰 Expected Savings: <strong id="savings-pool-val">₹0.00</strong></span>
+                        <span class="pool-tag points-pool">✨ Reward Points: <strong id="points-pool-val">0</strong></span>
+                    </span>
+                </div>
+                
+                <div id="transaction-stream" class="transaction-stream">
+                    <!-- Dynamic Transaction Cards are loaded here -->
+                    <div class="empty-state">
+                        <p>No transactions ingested yet. Use the simulator above to get started!</p>
+                    </div>
+                </div>
+
+                <!-- Load More Pagination trigger -->
+                <div class="pagination-footer">
+                    <button id="load-more-btn" class="btn btn-secondary hidden" onclick="loadNextPage()">Load More Transactions</button>
+                </div>
+            </section>
+
+            <!-- Right Side: Custom Keyword Rules Manager -->
+            <aside class="settings-sidebar">
+                <div class="dashboard-card rules-card">
+                    <h3>Custom Keyword Rules</h3>
+                    <p class="card-subtitle">Map custom keywords to categories to override defaults.</p>
+                    
+                    <form id="rules-form" onsubmit="handleCreateRule(event)">
+                        <div class="form-row">
+                            <input type="text" id="rule-keyword-input" required placeholder="Keyword (e.g. Netflix)">
+                            <select id="rule-category-select">
+                                <option value="Food & Dining">Food & Dining</option>
+                                <option value="Travel">Travel</option>
+                                <option value="Salary">Salary</option>
+                                <option value="Miscellaneous">Miscellaneous</option>
+                            </select>
+                        </div>
+                        <button type="submit" id="add-rule-btn" class="btn btn-primary btn-sm">Add Category Rule</button>
+                    </form>
+
+                    <div id="rules-list-container" class="rules-list">
+                        <!-- Dynamic Keyword Mappings List -->
+                    </div>
+                </div>
+
+                <!-- Default Partner Rules reference panel -->
+                <div class="dashboard-card info-card">
+                    <h3>Active Reward Partners</h3>
+                    <ul class="partner-list">
+                        <li>
+                            <span class="partner-name">🚗 Uber</span>
+                            <span class="partner-meta">5% Savings + 10x Points</span>
+                        </li>
+                        <li>
+                            <span class="partner-name">🍔 Zomato</span>
+                            <span class="partner-meta">3% Savings + 5x Points</span>
+                        </li>
+                        <li>
+                            <span class="partner-name">🍕 Swiggy</span>
+                            <span class="partner-meta">2% Savings + 4x Points</span>
+                        </li>
+                        <li>
+                            <span class="partner-name">⭐ Generic Cashback</span>
+                            <span class="partner-meta">1% Savings (Outbound text contains 'Cashback')</span>
+                        </li>
+                    </ul>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
